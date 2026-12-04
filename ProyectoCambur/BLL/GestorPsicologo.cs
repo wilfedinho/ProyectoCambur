@@ -36,32 +36,58 @@ namespace BLL
             psicologoAlta.Contrasena = Cifrador.GestorCifrador.EncriptarIrreversible(psicologoAlta.Contrasena);
             return RegistrarPsicologoValidado(psicologoAlta);
         }
+     
         public int AltaPorAdministrador(Psicologo psicologoAlta)
         {
             ValidarDatosPsicologo(psicologoAlta);
+
+            PsicologoDAL psicologoDAL = new PsicologoDAL();
+            if (psicologoDAL.ExisteEmail(psicologoAlta.Email))
+            {
+                throw new ExcepcionTraducible("error_email_duplicado");
+            }
+
             InfoPlan plan = CatalogoPlanes.ObtenerPorRolPermiso(psicologoAlta.RolPermiso);
 
             string contrasenaInicial = psicologoAlta.Dni + psicologoAlta.Email;
             psicologoAlta.Contrasena = Cifrador.GestorCifrador.EncriptarIrreversible(contrasenaInicial);
-            int idPsicologo = RegistrarPsicologoValidado(psicologoAlta);
+            psicologoAlta.FechaRegistro = DateTime.Now;
 
+            Suscripcion nuevaSuscripcion = null;
             if (plan != null)
             {
-                DateTime ahora = DateTime.Now;
-                Suscripcion nuevaSuscripcion = new Suscripcion
+                DateTime ahora = psicologoAlta.FechaRegistro;
+                nuevaSuscripcion = new Suscripcion
                 {
-                    IdProfesional = idPsicologo,
                     Plan = plan.Plan,
-                    Estado = EstadoSuscripcion.Activa,
                     FechaInicio = ahora,
                     FechaFin = ahora.AddMonths(1),
                     Precio = plan.Precio,
-                    IdPagoExterno = "ALTA_ADMINISTRADOR",
-                    UltimosCuatroTarjeta = null
+                    IdPagoExterno = "ALTA_ADMINISTRADOR"
                 };
-                new SuscripcionDAL().Alta(nuevaSuscripcion);
-                new DigitoVerificador().ActualizarDVH(nuevaSuscripcion, "Suscripcion");
-                new GestorBitacora().RegistrarEvento(EventosBitacora.MOD_SUSCRIPCION, EventosBitacora.DESC_ALTA_SUSCRIPCION_ADMINISTRADOR, EventosBitacora.CRIT_ALTA_SUSCRIPCION_ADMINISTRADOR);
+            }
+
+            string usuarioBitacora = GestorSesion.EstaAutenticado ? GestorSesion.PsicologoActual.Email : psicologoAlta.Email;
+
+            int idPsicologo = psicologoDAL.AltaConSuscripcionTransaccional(
+                psicologoAlta, nuevaSuscripcion,
+                usuarioBitacora, EventosBitacora.MOD_PROFESIONALES,
+                EventosBitacora.DESC_REGISTRO_PROFESIONAL, EventosBitacora.CRIT_REGISTRO_PROFESIONAL,
+                EventosBitacora.DESC_ALTA_SUSCRIPCION_ADMINISTRADOR, EventosBitacora.CRIT_ALTA_SUSCRIPCION_ADMINISTRADOR,
+                out int? idSuscripcionGenerada, out int idBitacoraAlta, out int? idBitacoraSuscripcion);
+
+            DigitoVerificador digitoVerificador = new DigitoVerificador();
+            digitoVerificador.ActualizarDVH(psicologoAlta, TABLA);
+            digitoVerificador.ActualizarDVH(
+                new Bitacora(idBitacoraAlta, usuarioBitacora, EventosBitacora.MOD_PROFESIONALES, EventosBitacora.DESC_REGISTRO_PROFESIONAL, EventosBitacora.CRIT_REGISTRO_PROFESIONAL, DateTime.Now),
+                "Bitacora");
+
+            if (nuevaSuscripcion != null && idBitacoraSuscripcion.HasValue)
+            {
+                digitoVerificador.ActualizarDVH(nuevaSuscripcion, "Suscripcion");
+                digitoVerificador.ActualizarDVH(
+                    new Bitacora(idBitacoraSuscripcion.Value, usuarioBitacora, EventosBitacora.MOD_SUSCRIPCION, EventosBitacora.DESC_ALTA_SUSCRIPCION_ADMINISTRADOR, EventosBitacora.CRIT_ALTA_SUSCRIPCION_ADMINISTRADOR, DateTime.Now),
+                    "Bitacora");
             }
 
             return idPsicologo;
@@ -205,11 +231,24 @@ namespace BLL
                 throw new ExcepcionTraducible("error_idioma_ya_configurado");
             }
 
-            psicologoDAL.CambiarIdioma(idPsicologo, nuevoIdioma);
+           
+            if (!GestorSesion.EstaAutenticado)
+            {
+                throw new ExcepcionTraducible("error_profesional_no_encontrado");
+            }
+
+            int idBitacoraGenerada = psicologoDAL.CambiarIdiomaTransaccional(
+                idPsicologo, nuevoIdioma,
+                GestorSesion.PsicologoActual.Email, EventosBitacora.MOD_CONFIGURACION,
+                EventosBitacora.DESC_CAMBIO_IDIOMA, EventosBitacora.CRIT_CAMBIO_IDIOMA);
+
             psicologo.Idioma = nuevoIdioma;
 
-            new DigitoVerificador().ActualizarDVH(psicologo, "Profesional");
-            new GestorBitacora().RegistrarEvento(EventosBitacora.MOD_CONFIGURACION, EventosBitacora.DESC_CAMBIO_IDIOMA, EventosBitacora.CRIT_CAMBIO_IDIOMA);
+            DigitoVerificador digitoVerificador = new DigitoVerificador();
+            digitoVerificador.ActualizarDVH(psicologo, "Profesional");
+            digitoVerificador.ActualizarDVH(
+                new Bitacora(idBitacoraGenerada, GestorSesion.PsicologoActual.Email, EventosBitacora.MOD_CONFIGURACION, EventosBitacora.DESC_CAMBIO_IDIOMA, EventosBitacora.CRIT_CAMBIO_IDIOMA, DateTime.Now),
+                "Bitacora");
 
             return psicologo;
         }
@@ -254,15 +293,45 @@ namespace BLL
 
             RecalcularDVHDe(psicologoModificado.IdPsicologo);
         }
+
         private void SincronizarSuscripcionPorCambioDeRol(int idPsicologo, string nuevoRolPermiso)
         {
             InfoPlan plan = CatalogoPlanes.ObtenerPorRolPermiso(nuevoRolPermiso);
+            string usuarioBitacora = GestorSesion.EstaAutenticado ? GestorSesion.PsicologoActual.Email : null;
+
             if (plan == null)
             {
-                if (new SuscripcionDAL().BuscarActivaDe(idPsicologo) != null)
+                SuscripcionDAL suscripcionDALCancelar = new SuscripcionDAL();
+                Suscripcion activaACancelar = suscripcionDALCancelar.BuscarActivaDe(idPsicologo);
+                DateTime ahoraCancelacion = DateTime.Now;
+
+                bool haySuscripcionACancelar = activaACancelar != null;
+
+                new PsicologoDAL().CambiarRolTransaccional(
+                    idPsicologo, nuevoRolPermiso,
+                    haySuscripcionACancelar ? (int?)activaACancelar.IdSuscripcion : null,
+                    haySuscripcionACancelar ? (DateTime?)ahoraCancelacion : null,
+                    usuarioBitacora, EventosBitacora.MOD_SUSCRIPCION,
+                    EventosBitacora.DESC_CAMBIO_SUSCRIPCION_ADMINISTRADOR, EventosBitacora.CRIT_CAMBIO_SUSCRIPCION_ADMINISTRADOR,
+                    haySuscripcionACancelar ? EventosBitacora.DESC_CANCELAR_SUSCRIPCION : null,
+                    haySuscripcionACancelar ? (int?)EventosBitacora.CRIT_CANCELAR_SUSCRIPCION : null,
+                    out int idBitacoraRol, out int? idBitacoraCancelacion);
+
+                DigitoVerificador digitoVerificadorRol = new DigitoVerificador();
+                digitoVerificadorRol.ActualizarDVH(
+                    new Bitacora(idBitacoraRol, usuarioBitacora, EventosBitacora.MOD_SUSCRIPCION, EventosBitacora.DESC_CAMBIO_SUSCRIPCION_ADMINISTRADOR, EventosBitacora.CRIT_CAMBIO_SUSCRIPCION_ADMINISTRADOR, DateTime.Now),
+                    "Bitacora");
+
+                if (haySuscripcionACancelar && idBitacoraCancelacion.HasValue)
                 {
-                    new GestorSuscripcion().Cancelar(idPsicologo);
+                    activaACancelar.Estado = EstadoSuscripcion.Cancelada;
+                    activaACancelar.FechaFin = ahoraCancelacion;
+                    digitoVerificadorRol.ActualizarDVH(activaACancelar, "Suscripcion");
+                    digitoVerificadorRol.ActualizarDVH(
+                        new Bitacora(idBitacoraCancelacion.Value, usuarioBitacora, EventosBitacora.MOD_SUSCRIPCION, EventosBitacora.DESC_CANCELAR_SUSCRIPCION, EventosBitacora.CRIT_CANCELAR_SUSCRIPCION, DateTime.Now),
+                        "Bitacora");
                 }
+
                 return;
             }
 
@@ -284,12 +353,13 @@ namespace BLL
 
             int? idSuscripcionAnterior = activa != null ? (int?)activa.IdSuscripcion : null;
 
+           
             int idNuevaSuscripcion = suscripcionDAL.ProcesarPagoTransaccional(
                 idSuscripcionAnterior,
                 ahora,
                 nuevaSuscripcion,
-                idProfesionalCambioRol: null,
-                nuevoRolPermiso: null);
+                idProfesionalCambioRol: idPsicologo,
+                nuevoRolPermiso: nuevoRolPermiso);
 
             nuevaSuscripcion.IdSuscripcion = idNuevaSuscripcion;
 

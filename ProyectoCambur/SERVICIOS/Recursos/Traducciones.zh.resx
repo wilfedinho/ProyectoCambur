@@ -366,6 +366,60 @@
   <data name="menu_cambiar_idioma" xml:space="preserve">
     <value>更改语言</value>
   </data>
+  <data name="tooltip_cambiar_idioma_header" xml:space="preserve">
+    <value>更改界面语言</value>
+  </data>
+  <data name="menu_manual_uso" xml:space="preserve">
+    <value>使用手册</value>
+  </data>
+  <data name="manual_pagina_titulo" xml:space="preserve">
+    <value>Cambur 使用手册</value>
+  </data>
+  <data name="manual_pagina_subtitulo" xml:space="preserve">
+    <value>完整的系统指南，按界面和角色分类。</value>
+  </data>
+  <data name="manual_indice_titulo" xml:space="preserve">
+    <value>目录</value>
+  </data>
+  <data name="btn_ver_en_manual" xml:space="preserve">
+    <value>在手册中查看</value>
+  </data>
+  <data name="manual_grupo_generales" xml:space="preserve">
+    <value>通用</value>
+  </data>
+  <data name="manual_grupo_clinica" xml:space="preserve">
+    <value>临床管理</value>
+  </data>
+  <data name="manual_grupo_informes" xml:space="preserve">
+    <value>报告与转介</value>
+  </data>
+  <data name="manual_grupo_suscripcion" xml:space="preserve">
+    <value>订阅</value>
+  </data>
+  <data name="manual_grupo_administracion" xml:space="preserve">
+    <value>管理与安全</value>
+  </data>
+  <data name="menu_terminos_condiciones" xml:space="preserve">
+    <value>条款和条件</value>
+  </data>
+  <data name="menu_politica_privacidad" xml:space="preserve">
+    <value>隐私和安全政策</value>
+  </data>
+  <data name="tyc_pagina_titulo" xml:space="preserve">
+    <value>条款和条件</value>
+  </data>
+  <data name="tyc_pagina_subtitulo" xml:space="preserve">
+    <value>CZ Consulting Cambur 系统使用条款。</value>
+  </data>
+  <data name="priv_pagina_titulo" xml:space="preserve">
+    <value>隐私和安全政策</value>
+  </data>
+  <data name="priv_pagina_subtitulo" xml:space="preserve">
+    <value>我们如何保护和使用 Cambur 中的信息。</value>
+  </data>
+  <data name="btn_volver_landing" xml:space="preserve">
+    <value>返回首页</value>
+  </data>
   <data name="menu_cambiar_clave" xml:space="preserve">
     <value>更改密码</value>
   </data>

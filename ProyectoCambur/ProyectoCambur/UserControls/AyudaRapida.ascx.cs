@@ -1,5 +1,6 @@
 ﻿using GUI;
 using System;
+using System.Web;
 public partial class AyudaRapida : System.Web.UI.UserControl
 {
     public string ClaveAyuda { get; set; }
@@ -27,5 +28,9 @@ public partial class AyudaRapida : System.Web.UI.UserControl
         lblBotonAyudaRapida.Text = paginaBase.Traducir("btn_ayuda_rapida");
         lblTituloAyuda.Text = titulo;
         lblTextoAyuda.Text = texto;
+
+      
+        lnkVerEnManual.NavigateUrl = "~/FormManualUso.aspx?seccion=" + HttpUtility.UrlEncode(ClaveAyuda);
+        lnkVerEnManual.Text = paginaBase.Traducir("btn_ver_en_manual");
     }
 }

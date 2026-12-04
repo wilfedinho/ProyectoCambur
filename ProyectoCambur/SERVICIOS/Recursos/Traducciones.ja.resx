@@ -366,6 +366,60 @@
   <data name="menu_cambiar_idioma" xml:space="preserve">
     <value>言語の変更</value>
   </data>
+  <data name="tooltip_cambiar_idioma_header" xml:space="preserve">
+    <value>インターフェース言語を変更</value>
+  </data>
+  <data name="menu_manual_uso" xml:space="preserve">
+    <value>利用マニュアル</value>
+  </data>
+  <data name="manual_pagina_titulo" xml:space="preserve">
+    <value>Cambur 利用マニュアル</value>
+  </data>
+  <data name="manual_pagina_subtitulo" xml:space="preserve">
+    <value>画面と役割ごとに整理されたシステムの完全ガイド。</value>
+  </data>
+  <data name="manual_indice_titulo" xml:space="preserve">
+    <value>目次</value>
+  </data>
+  <data name="btn_ver_en_manual" xml:space="preserve">
+    <value>マニュアルで見る</value>
+  </data>
+  <data name="manual_grupo_generales" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="manual_grupo_clinica" xml:space="preserve">
+    <value>臨床管理</value>
+  </data>
+  <data name="manual_grupo_informes" xml:space="preserve">
+    <value>報告書と紹介</value>
+  </data>
+  <data name="manual_grupo_suscripcion" xml:space="preserve">
+    <value>サブスクリプション</value>
+  </data>
+  <data name="manual_grupo_administracion" xml:space="preserve">
+    <value>管理とセキュリティ</value>
+  </data>
+  <data name="menu_terminos_condiciones" xml:space="preserve">
+    <value>利用規約</value>
+  </data>
+  <data name="menu_politica_privacidad" xml:space="preserve">
+    <value>プライバシーおよびセキュリティポリシー</value>
+  </data>
+  <data name="tyc_pagina_titulo" xml:space="preserve">
+    <value>利用規約</value>
+  </data>
+  <data name="tyc_pagina_subtitulo" xml:space="preserve">
+    <value>CZ Consulting の Cambur システムの利用条件。</value>
+  </data>
+  <data name="priv_pagina_titulo" xml:space="preserve">
+    <value>プライバシーおよびセキュリティポリシー</value>
+  </data>
+  <data name="priv_pagina_subtitulo" xml:space="preserve">
+    <value>Cambur における情報の保護と利用方法。</value>
+  </data>
+  <data name="btn_volver_landing" xml:space="preserve">
+    <value>ホームに戻る</value>
+  </data>
   <data name="menu_cambiar_clave" xml:space="preserve">
     <value>パスワードの変更</value>
   </data>

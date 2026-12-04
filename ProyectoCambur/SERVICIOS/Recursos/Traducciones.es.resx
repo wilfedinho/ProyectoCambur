@@ -366,6 +366,60 @@
   <data name="menu_cambiar_idioma" xml:space="preserve">
     <value>Cambiar idioma</value>
   </data>
+  <data name="tooltip_cambiar_idioma_header" xml:space="preserve">
+    <value>Cambiar el idioma de la interfaz</value>
+  </data>
+  <data name="menu_manual_uso" xml:space="preserve">
+    <value>Manual de uso</value>
+  </data>
+  <data name="manual_pagina_titulo" xml:space="preserve">
+    <value>Manual de uso de Cambur</value>
+  </data>
+  <data name="manual_pagina_subtitulo" xml:space="preserve">
+    <value>Guía completa del sistema, organizada por pantalla y por rol.</value>
+  </data>
+  <data name="manual_indice_titulo" xml:space="preserve">
+    <value>Índice</value>
+  </data>
+  <data name="btn_ver_en_manual" xml:space="preserve">
+    <value>Ver en el manual</value>
+  </data>
+  <data name="manual_grupo_generales" xml:space="preserve">
+    <value>Generales</value>
+  </data>
+  <data name="manual_grupo_clinica" xml:space="preserve">
+    <value>Gestión Clínica</value>
+  </data>
+  <data name="manual_grupo_informes" xml:space="preserve">
+    <value>Informes y Derivaciones</value>
+  </data>
+  <data name="manual_grupo_suscripcion" xml:space="preserve">
+    <value>Suscripción</value>
+  </data>
+  <data name="manual_grupo_administracion" xml:space="preserve">
+    <value>Administración y Seguridad</value>
+  </data>
+  <data name="menu_terminos_condiciones" xml:space="preserve">
+    <value>Términos y Condiciones</value>
+  </data>
+  <data name="menu_politica_privacidad" xml:space="preserve">
+    <value>Política de Privacidad y Seguridad</value>
+  </data>
+  <data name="tyc_pagina_titulo" xml:space="preserve">
+    <value>Términos y Condiciones</value>
+  </data>
+  <data name="tyc_pagina_subtitulo" xml:space="preserve">
+    <value>Condiciones de uso del sistema Cambur de CZ Consulting.</value>
+  </data>
+  <data name="priv_pagina_titulo" xml:space="preserve">
+    <value>Política de Privacidad y Seguridad</value>
+  </data>
+  <data name="priv_pagina_subtitulo" xml:space="preserve">
+    <value>Cómo protegemos y utilizamos la información en Cambur.</value>
+  </data>
+  <data name="btn_volver_landing" xml:space="preserve">
+    <value>Volver al inicio</value>
+  </data>
   <data name="menu_cambiar_clave" xml:space="preserve">
     <value>Cambiar clave</value>
   </data>

@@ -121,18 +121,31 @@ namespace BLL
             secciones.MotivoDerivacion = motivoDerivacion;
             secciones.Firma = firma.Trim();
 
-            informe.Contenido = EncriptarSecciones(secciones);
-            informe.Estado = EstadoInforme.Auditado;
-            informe.FechaAuditoria = DateTime.Now;
+            string contenidoFirmado = EncriptarSecciones(secciones);
+            DateTime fechaAuditoria = DateTime.Now;
 
+     
             InformeDerivacionDAL informeDAL = new InformeDerivacionDAL();
-            informeDAL.ActualizarContenidoYEstado(informe.IdInforme, informe.Contenido, informe.Estado, informe.FechaAuditoria);
+            string usuarioBitacora = GestorSesion.EstaAutenticado ? GestorSesion.PsicologoActual.Email : null;
+            bool seFirmo = informeDAL.FirmarTransaccional(
+                informe.IdInforme, idPsicologo, contenidoFirmado, fechaAuditoria,
+                usuarioBitacora, EventosBitacora.MOD_MODULO_IA, EventosBitacora.DESC_AUDITORIA_INFORME, EventosBitacora.CRIT_AUDITORIA_INFORME,
+                out int? idBitacoraGenerada);
+
+            if (!seFirmo)
+            {
+                throw new ExcepcionTraducible("error_informe_ya_firmado");
+            }
+
+            informe.Contenido = contenidoFirmado;
+            informe.Estado = EstadoInforme.Auditado;
+            informe.FechaAuditoria = fechaAuditoria;
 
             DigitoVerificador digitoVerificador = new DigitoVerificador();
             digitoVerificador.ActualizarDVH(informe, TABLA);
-
-            GestorBitacora gestorBitacora = new GestorBitacora();
-            gestorBitacora.RegistrarEvento(EventosBitacora.MOD_MODULO_IA, EventosBitacora.DESC_AUDITORIA_INFORME, EventosBitacora.CRIT_AUDITORIA_INFORME);
+            digitoVerificador.ActualizarDVH(
+                new Bitacora(idBitacoraGenerada.Value, usuarioBitacora, EventosBitacora.MOD_MODULO_IA, EventosBitacora.DESC_AUDITORIA_INFORME, EventosBitacora.CRIT_AUDITORIA_INFORME, DateTime.Now),
+                "Bitacora");
         }
         public void GuardarBorrador(int idPsicologo, int idInforme, string sintesisDiagnostica, string andamiajes, string objetivos, string modalidadTrabajo, string motivoDerivacion)
         {

@@ -2,7 +2,9 @@
 using DAL;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 namespace SERVICIOS
@@ -1083,6 +1085,33 @@ namespace SERVICIOS
 
         #region Recalculo total (uso administrativo / puesta al dia inicial)
 
+     
+        private void ActualizarMasivo<T>(string tabla, List<T> entidades, Func<T, int> obtenerId, Action<T, string> asignarDVH)
+        {
+            if (entidades.Count == 0)
+            {
+                ActualizarDVV(tabla);
+                return;
+            }
+
+            List<T> entidadesEnOrden = entidades.OrderBy(obtenerId).ToList();
+
+            DataTable filas = DigitoVerificadorDAL.NuevaTablaDeFilasDVH();
+            StringBuilder acumuladorDVV = new StringBuilder();
+
+            foreach (T entidad in entidadesEnOrden)
+            {
+                string dvh = CalcularDVH(entidad);
+                asignarDVH(entidad, dvh);
+                filas.Rows.Add(obtenerId(entidad), dvh);
+                acumuladorDVV.Append(dvh);
+            }
+
+            string nuevoDVV = Cifrador.GestorCifrador.EncriptarIrreversible(acumuladorDVV.ToString());
+
+            new DigitoVerificadorDAL().ActualizarMasivo(tabla, filas, nuevoDVV, entidades.Count);
+        }
+
         public void RecalcularTodo()
         {
             foreach (string tabla in TablasControladas)
@@ -1091,96 +1120,49 @@ namespace SERVICIOS
                 {
                     PsicologoDAL psicologoDAL = new PsicologoDAL();
                     List<Psicologo> psicologos = psicologoDAL.ObtenerTodos();
-
-                    if (psicologos.Count == 0)
-                    {
-                        ActualizarDVV(tabla);
-                    }
-
-                    foreach (Psicologo psicologo in psicologos)
-                    {
-                        ActualizarDVH(psicologo, tabla);
-                    }
+                    ActualizarMasivo(tabla, psicologos, p => p.IdPsicologo, (p, dvh) => p.DigitoVerificador = dvh);
                 }
 
                 if (tabla == "Paciente")
                 {
                     PacienteDAL pacienteDAL = new PacienteDAL();
                     List<Paciente> pacientes = pacienteDAL.ObtenerTodos();
-
-                    if (pacientes.Count == 0)
-                    {
-                        ActualizarDVV(tabla);
-                    }
-
-                    foreach (Paciente paciente in pacientes)
-                    {
-                        ActualizarDVH(paciente, tabla);
-                    }
+                    ActualizarMasivo(tabla, pacientes, p => p.IdPaciente, (p, dvh) => p.DigitoVerificador = dvh);
                 }
 
                 if (tabla == "Consulta")
                 {
                     ConsultaDAL consultaDAL = new ConsultaDAL();
                     List<Consulta> consultas = consultaDAL.ObtenerTodas();
-
-                    if (consultas.Count == 0)
-                    {
-                        ActualizarDVV(tabla);
-                    }
-
-                    foreach (Consulta consulta in consultas)
-                    {
-                        ActualizarDVH(consulta, tabla);
-                    }
+                    ActualizarMasivo(tabla, consultas, c => c.IdConsulta, (c, dvh) => c.DigitoVerificador = dvh);
                 }
 
                 if (tabla == "HistorialClinico")
                 {
                     HistorialClinicoDAL historialClinicoDAL = new HistorialClinicoDAL();
                     List<HistorialClinico> historiales = historialClinicoDAL.ObtenerTodos();
-
-                    if (historiales.Count == 0)
-                    {
-                        ActualizarDVV(tabla);
-                    }
-
-                    foreach (HistorialClinico historialClinico in historiales)
-                    {
-                        ActualizarDVH(historialClinico, tabla);
-                    }
+                    ActualizarMasivo(tabla, historiales, h => h.IdHistorial, (h, dvh) => h.DigitoVerificador = dvh);
                 }
 
                 if (tabla == "ResumenClinico")
                 {
                     ResumenClinicoDAL resumenClinicoDAL = new ResumenClinicoDAL();
                     List<ResumenClinico> resumenes = resumenClinicoDAL.ObtenerTodos();
-
-                    if (resumenes.Count == 0)
-                    {
-                        ActualizarDVV(tabla);
-                    }
-
-                    foreach (ResumenClinico resumenClinico in resumenes)
-                    {
-                        ActualizarDVH(resumenClinico, tabla);
-                    }
+                    ActualizarMasivo(tabla, resumenes, r => r.IdResumen, (r, dvh) => r.DigitoVerificador = dvh);
                 }
 
                 if (tabla == "InformeDerivacion")
                 {
                     InformeDerivacionDAL informeDerivacionDAL = new InformeDerivacionDAL();
                     List<InformeDerivacion> informes = informeDerivacionDAL.ObtenerTodos();
+                    ActualizarMasivo(tabla, informes, i => i.IdInforme, (i, dvh) => i.DigitoVerificador = dvh);
+                }
 
-                    if (informes.Count == 0)
-                    {
-                        ActualizarDVV(tabla);
-                    }
-
-                    foreach (InformeDerivacion informeDerivacion in informes)
-                    {
-                        ActualizarDVH(informeDerivacion, tabla);
-                    }
+                if (tabla == "Suscripcion")
+                {
+                    SuscripcionDAL suscripcionDALMasivo = new SuscripcionDAL();
+                    List<Suscripcion> suscripcionesMasivo = suscripcionDALMasivo.ObtenerTodas();
+                    ActualizarMasivo(tabla, suscripcionesMasivo, s => s.IdSuscripcion, (s, dvh) => s.DigitoVerificador = dvh);
                 }
 
                 if (tabla == "PerfilPaciente")
@@ -1196,22 +1178,6 @@ namespace SERVICIOS
                     foreach (PerfilPaciente perfilPaciente in perfiles)
                     {
                         ActualizarDVH(perfilPaciente, tabla);
-                    }
-                }
-
-                if (tabla == "Suscripcion")
-                {
-                    SuscripcionDAL suscripcionDAL = new SuscripcionDAL();
-                    List<Suscripcion> suscripciones = suscripcionDAL.ObtenerTodas();
-
-                    if (suscripciones.Count == 0)
-                    {
-                        ActualizarDVV(tabla);
-                    }
-
-                    foreach (Suscripcion suscripcion in suscripciones)
-                    {
-                        ActualizarDVH(suscripcion, tabla);
                     }
                 }
 

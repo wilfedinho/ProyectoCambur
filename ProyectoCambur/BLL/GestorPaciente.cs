@@ -28,11 +28,19 @@ namespace BLL
 
             pacienteAlta.Activo = true;
             pacienteAlta.FechaRegistro = DateTime.Now;
-            int idGenerado = pacienteDAL.Alta(pacienteAlta);
+
+            
+            string usuarioBitacora = GestorSesion.EstaAutenticado ? GestorSesion.PsicologoActual.Email : null;
+            int idGenerado = pacienteDAL.AltaTransaccional(
+                pacienteAlta,
+                usuarioBitacora, EventosBitacora.MOD_PACIENTES, EventosBitacora.DESC_REGISTRO_PACIENTE, EventosBitacora.CRIT_REGISTRO_PACIENTE,
+                out int idBitacoraGenerada);
+
             DigitoVerificador digitoVerificador = new DigitoVerificador();
             digitoVerificador.ActualizarDVH(pacienteAlta, TABLA);
-            GestorBitacora gestorBitacora = new GestorBitacora();
-            gestorBitacora.RegistrarEvento(EventosBitacora.MOD_PACIENTES, EventosBitacora.DESC_REGISTRO_PACIENTE, EventosBitacora.CRIT_REGISTRO_PACIENTE);
+            digitoVerificador.ActualizarDVH(
+                new Bitacora(idBitacoraGenerada, usuarioBitacora, EventosBitacora.MOD_PACIENTES, EventosBitacora.DESC_REGISTRO_PACIENTE, EventosBitacora.CRIT_REGISTRO_PACIENTE, DateTime.Now),
+                "Bitacora");
             return idGenerado;
         }
 

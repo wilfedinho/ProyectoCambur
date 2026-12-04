@@ -366,6 +366,60 @@
   <data name="menu_cambiar_idioma" xml:space="preserve">
     <value>تغيير اللغة</value>
   </data>
+  <data name="tooltip_cambiar_idioma_header" xml:space="preserve">
+    <value>تغيير لغة الواجهة</value>
+  </data>
+  <data name="menu_manual_uso" xml:space="preserve">
+    <value>دليل الاستخدام</value>
+  </data>
+  <data name="manual_pagina_titulo" xml:space="preserve">
+    <value>دليل استخدام Cambur</value>
+  </data>
+  <data name="manual_pagina_subtitulo" xml:space="preserve">
+    <value>دليل شامل للنظام، منظم حسب الشاشة والدور.</value>
+  </data>
+  <data name="manual_indice_titulo" xml:space="preserve">
+    <value>الفهرس</value>
+  </data>
+  <data name="btn_ver_en_manual" xml:space="preserve">
+    <value>عرض في الدليل</value>
+  </data>
+  <data name="manual_grupo_generales" xml:space="preserve">
+    <value>عام</value>
+  </data>
+  <data name="manual_grupo_clinica" xml:space="preserve">
+    <value>الإدارة السريرية</value>
+  </data>
+  <data name="manual_grupo_informes" xml:space="preserve">
+    <value>التقارير والإحالات</value>
+  </data>
+  <data name="manual_grupo_suscripcion" xml:space="preserve">
+    <value>الاشتراك</value>
+  </data>
+  <data name="manual_grupo_administracion" xml:space="preserve">
+    <value>الإدارة والأمان</value>
+  </data>
+  <data name="menu_terminos_condiciones" xml:space="preserve">
+    <value>الشروط والأحكام</value>
+  </data>
+  <data name="menu_politica_privacidad" xml:space="preserve">
+    <value>سياسة الخصوصية والأمان</value>
+  </data>
+  <data name="tyc_pagina_titulo" xml:space="preserve">
+    <value>الشروط والأحكام</value>
+  </data>
+  <data name="tyc_pagina_subtitulo" xml:space="preserve">
+    <value>شروط استخدام نظام Cambur من CZ Consulting.</value>
+  </data>
+  <data name="priv_pagina_titulo" xml:space="preserve">
+    <value>سياسة الخصوصية والأمان</value>
+  </data>
+  <data name="priv_pagina_subtitulo" xml:space="preserve">
+    <value>كيف نحمي ونستخدم المعلومات في Cambur.</value>
+  </data>
+  <data name="btn_volver_landing" xml:space="preserve">
+    <value>العودة إلى الصفحة الرئيسية</value>
+  </data>
   <data name="menu_cambiar_clave" xml:space="preserve">
     <value>تغيير كلمة المرور</value>
   </data>

@@ -3,3 +3,35 @@
     align-items: center;
     gap: 10px;
 }
+
+.selector-idioma-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 6px;
+    padding-right: 10px;
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.selector-idioma-icono {
+    font-size: 15px;
+    line-height: 1;
+}
+
+.ddl-idioma-header {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    color: inherit;
+    font-size: 13px;
+    padding: 3px 6px;
+    cursor: pointer;
+}
+
+    .ddl-idioma-header:hover {
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .ddl-idioma-header option {
+        color: #1a1a1a;
+    }

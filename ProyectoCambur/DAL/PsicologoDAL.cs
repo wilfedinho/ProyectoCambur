@@ -92,6 +92,159 @@ namespace DAL
             }
         }
 
+     
+        public int CambiarIdiomaTransaccional(int idPsicologo, string nuevoIdioma,
+            string bitacoraUsuario, string bitacoraModulo, string bitacoraDescripcion, int bitacoraCriticidad)
+        {
+            using (SqlConnection cone = GestorConexion.GestorCone.DevolverConexion())
+            {
+                cone.Open();
+                using (SqlCommand comando = new SqlCommand("dbo.sp_CamburCambiarIdioma", cone))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+
+                    comando.Parameters.AddWithValue("@IdProfesional", idPsicologo);
+                    comando.Parameters.AddWithValue("@NuevoIdioma", nuevoIdioma);
+                    comando.Parameters.AddWithValue("@BitacoraUsuario", bitacoraUsuario);
+                    comando.Parameters.AddWithValue("@BitacoraModulo", bitacoraModulo);
+                    comando.Parameters.AddWithValue("@BitacoraDescripcion", bitacoraDescripcion);
+                    comando.Parameters.AddWithValue("@BitacoraCriticidad", bitacoraCriticidad);
+
+                    SqlParameter paramIdBitacora = new SqlParameter("@IdBitacoraGenerada", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    comando.Parameters.Add(paramIdBitacora);
+
+                    comando.ExecuteNonQuery();
+
+                    return Convert.ToInt32(paramIdBitacora.Value);
+                }
+            }
+        }
+
+       
+        public int AltaConSuscripcionTransaccional(
+            Psicologo nuevoPsicologo,
+            Suscripcion suscripcionInicial,
+            string bitacoraUsuario, string bitacoraModulo,
+            string bitacoraDescripcionAlta, int bitacoraCriticidadAlta,
+            string bitacoraDescripcionSusc, int bitacoraCriticidadSusc,
+            out int? idSuscripcionGenerada, out int idBitacoraAlta, out int? idBitacoraSuscripcion)
+        {
+            using (SqlConnection cone = GestorConexion.GestorCone.DevolverConexion())
+            {
+                cone.Open();
+                using (SqlCommand comando = new SqlCommand("dbo.sp_CamburAltaProfesionalConSuscripcion", cone))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+
+                    comando.Parameters.AddWithValue("@Nombre", nuevoPsicologo.Nombre);
+                    comando.Parameters.AddWithValue("@Apellido", nuevoPsicologo.Apellido);
+                    comando.Parameters.AddWithValue("@Dni", nuevoPsicologo.Dni);
+                    comando.Parameters.AddWithValue("@Email", nuevoPsicologo.Email);
+                    comando.Parameters.AddWithValue("@Contrasena", nuevoPsicologo.Contrasena);
+                    comando.Parameters.AddWithValue("@Idioma", nuevoPsicologo.Idioma);
+                    comando.Parameters.AddWithValue("@RolPermiso", nuevoPsicologo.RolPermiso);
+                    comando.Parameters.AddWithValue("@FechaRegistro", nuevoPsicologo.FechaRegistro);
+
+                    if (suscripcionInicial != null)
+                    {
+                        comando.Parameters.AddWithValue("@Plan", suscripcionInicial.Plan.ToString());
+                        comando.Parameters.AddWithValue("@PrecioPlan", suscripcionInicial.Precio);
+                        comando.Parameters.AddWithValue("@FechaInicioSuscripcion", suscripcionInicial.FechaInicio);
+                        comando.Parameters.AddWithValue("@FechaFinSuscripcion", (object)suscripcionInicial.FechaFin ?? DBNull.Value);
+                        comando.Parameters.AddWithValue("@IdPagoExterno", (object)suscripcionInicial.IdPagoExterno ?? DBNull.Value);
+                        comando.Parameters.AddWithValue("@BitacoraDescripcionSusc", bitacoraDescripcionSusc);
+                        comando.Parameters.AddWithValue("@BitacoraCriticidadSusc", bitacoraCriticidadSusc);
+                    }
+                    else
+                    {
+                        comando.Parameters.AddWithValue("@Plan", DBNull.Value);
+                        comando.Parameters.AddWithValue("@PrecioPlan", DBNull.Value);
+                        comando.Parameters.AddWithValue("@FechaInicioSuscripcion", DBNull.Value);
+                        comando.Parameters.AddWithValue("@FechaFinSuscripcion", DBNull.Value);
+                        comando.Parameters.AddWithValue("@IdPagoExterno", DBNull.Value);
+                        comando.Parameters.AddWithValue("@BitacoraDescripcionSusc", DBNull.Value);
+                        comando.Parameters.AddWithValue("@BitacoraCriticidadSusc", DBNull.Value);
+                    }
+
+                    comando.Parameters.AddWithValue("@BitacoraUsuario", bitacoraUsuario);
+                    comando.Parameters.AddWithValue("@BitacoraModulo", bitacoraModulo);
+                    comando.Parameters.AddWithValue("@BitacoraDescripcionAlta", bitacoraDescripcionAlta);
+                    comando.Parameters.AddWithValue("@BitacoraCriticidadAlta", bitacoraCriticidadAlta);
+
+                    SqlParameter paramIdProfesional = new SqlParameter("@IdProfesionalGenerado", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    SqlParameter paramIdSuscripcion = new SqlParameter("@IdSuscripcionGenerada", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    SqlParameter paramIdBitacoraAlta = new SqlParameter("@IdBitacoraAlta", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    SqlParameter paramIdBitacoraSusc = new SqlParameter("@IdBitacoraSuscripcion", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    comando.Parameters.Add(paramIdProfesional);
+                    comando.Parameters.Add(paramIdSuscripcion);
+                    comando.Parameters.Add(paramIdBitacoraAlta);
+                    comando.Parameters.Add(paramIdBitacoraSusc);
+
+                    comando.ExecuteNonQuery();
+
+                    int idProfesionalGenerado = Convert.ToInt32(paramIdProfesional.Value);
+                    nuevoPsicologo.IdPsicologo = idProfesionalGenerado;
+                    nuevoPsicologo.Activo = true;
+                    nuevoPsicologo.IsHabilitado = true;
+                    nuevoPsicologo.IsBloqueado = false;
+                    nuevoPsicologo.Intentos = 0;
+
+                    idSuscripcionGenerada = (paramIdSuscripcion.Value == DBNull.Value) ? (int?)null : Convert.ToInt32(paramIdSuscripcion.Value);
+                    idBitacoraAlta = Convert.ToInt32(paramIdBitacoraAlta.Value);
+                    idBitacoraSuscripcion = (paramIdBitacoraSusc.Value == DBNull.Value) ? (int?)null : Convert.ToInt32(paramIdBitacoraSusc.Value);
+
+                    if (suscripcionInicial != null && idSuscripcionGenerada.HasValue)
+                    {
+                        suscripcionInicial.IdSuscripcion = idSuscripcionGenerada.Value;
+                        suscripcionInicial.IdProfesional = idProfesionalGenerado;
+                        suscripcionInicial.Estado = EstadoSuscripcion.Activa;
+                    }
+
+                    return idProfesionalGenerado;
+                }
+            }
+        }
+
+       
+        public void CambiarRolTransaccional(
+            int idPsicologo, string nuevoRolPermiso,
+            int? idSuscripcionACancelar, DateTime? fechaFinCancelacion,
+            string bitacoraUsuario, string bitacoraModulo,
+            string bitacoraDescripcionRol, int bitacoraCriticidadRol,
+            string bitacoraDescripcionCancelacion, int? bitacoraCriticidadCancelacion,
+            out int idBitacoraRol, out int? idBitacoraCancelacion)
+        {
+            using (SqlConnection cone = GestorConexion.GestorCone.DevolverConexion())
+            {
+                cone.Open();
+                using (SqlCommand comando = new SqlCommand("dbo.sp_CamburCambiarRolProfesional", cone))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+
+                    comando.Parameters.AddWithValue("@IdProfesional", idPsicologo);
+                    comando.Parameters.AddWithValue("@NuevoRolPermiso", nuevoRolPermiso);
+                    comando.Parameters.AddWithValue("@IdSuscripcionACancelar", (object)idSuscripcionACancelar ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@FechaFinCancelacion", (object)fechaFinCancelacion ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@BitacoraUsuario", bitacoraUsuario);
+                    comando.Parameters.AddWithValue("@BitacoraModulo", bitacoraModulo);
+                    comando.Parameters.AddWithValue("@BitacoraDescripcionRol", bitacoraDescripcionRol);
+                    comando.Parameters.AddWithValue("@BitacoraCriticidadRol", bitacoraCriticidadRol);
+                    comando.Parameters.AddWithValue("@BitacoraDescripcionCancelacion", (object)bitacoraDescripcionCancelacion ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@BitacoraCriticidadCancelacion", (object)bitacoraCriticidadCancelacion ?? DBNull.Value);
+
+                    SqlParameter paramIdBitacoraRol = new SqlParameter("@IdBitacoraRol", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    SqlParameter paramIdBitacoraCancelacion = new SqlParameter("@IdBitacoraCancelacion", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    comando.Parameters.Add(paramIdBitacoraRol);
+                    comando.Parameters.Add(paramIdBitacoraCancelacion);
+
+                    comando.ExecuteNonQuery();
+
+                    idBitacoraRol = Convert.ToInt32(paramIdBitacoraRol.Value);
+                    idBitacoraCancelacion = (paramIdBitacoraCancelacion.Value == DBNull.Value) ? (int?)null : Convert.ToInt32(paramIdBitacoraCancelacion.Value);
+                }
+            }
+        }
+
         public void CambiarRolPermiso(int idPsicologo, string nuevoRolPermiso)
         {
             using (SqlConnection cone = GestorConexion.GestorCone.DevolverConexion())

@@ -18,14 +18,19 @@ namespace BLL
             consultaAlta.FechaRegistro = DateTime.Now;
             EncriptarCamposSensibles(consultaAlta);
 
+           
             ConsultaDAL consultaDAL = new ConsultaDAL();
-            int idGenerado = consultaDAL.Alta(consultaAlta);
+            string usuarioBitacora = GestorSesion.EstaAutenticado ? GestorSesion.PsicologoActual.Email : null;
+            int idGenerado = consultaDAL.AltaTransaccional(
+                consultaAlta,
+                usuarioBitacora, EventosBitacora.MOD_CONSULTAS, EventosBitacora.DESC_REGISTRO_CONSULTA, EventosBitacora.CRIT_REGISTRO_CONSULTA,
+                out int idBitacoraGenerada);
 
             DigitoVerificador digitoVerificador = new DigitoVerificador();
             digitoVerificador.ActualizarDVH(consultaAlta, TABLA);
-
-            GestorBitacora gestorBitacora = new GestorBitacora();
-            gestorBitacora.RegistrarEvento(EventosBitacora.MOD_CONSULTAS, EventosBitacora.DESC_REGISTRO_CONSULTA, EventosBitacora.CRIT_REGISTRO_CONSULTA);
+            digitoVerificador.ActualizarDVH(
+                new Bitacora(idBitacoraGenerada, usuarioBitacora, EventosBitacora.MOD_CONSULTAS, EventosBitacora.DESC_REGISTRO_CONSULTA, EventosBitacora.CRIT_REGISTRO_CONSULTA, DateTime.Now),
+                "Bitacora");
 
             return idGenerado;
         }

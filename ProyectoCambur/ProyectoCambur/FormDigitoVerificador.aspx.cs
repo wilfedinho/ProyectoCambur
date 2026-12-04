@@ -91,6 +91,8 @@ public partial class FormDigitoVerificador : GUI.PaginaBase
         DigitoVerificador digitoVerificador = new DigitoVerificador();
         digitoVerificador.RecalcularTodo();
 
+        new GestorBitacora().RegistrarEvento(EventosBitacora.MOD_ADMINISTRACION, EventosBitacora.DESC_RECALCULO_DVH, EventosBitacora.CRIT_RECALCULO_DVH);
+
         MostrarExito(Traducir("msg_digitos_recalculados"));
         CargarInconsistencias();
     }

@@ -92,6 +92,50 @@ namespace DAL
             }
         }
 
+      
+        public int AltaTransaccional(Paciente nuevoPaciente,
+            string bitacoraUsuario, string bitacoraModulo, string bitacoraDescripcion, int bitacoraCriticidad,
+            out int idBitacoraGenerada)
+        {
+            using (SqlConnection cone = GestorConexion.GestorCone.DevolverConexion())
+            {
+                cone.Open();
+                using (SqlCommand comando = new SqlCommand("dbo.sp_CamburRegistrarPaciente", cone))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+
+                    comando.Parameters.AddWithValue("@IdProfesional", nuevoPaciente.IdPsicologo);
+                    comando.Parameters.AddWithValue("@Nombre", nuevoPaciente.Nombre);
+                    comando.Parameters.AddWithValue("@Apellido", nuevoPaciente.Apellido);
+                    comando.Parameters.AddWithValue("@Dni", nuevoPaciente.DNI);
+                    comando.Parameters.AddWithValue("@FechaNacimiento", nuevoPaciente.FechaNacimiento);
+                    comando.Parameters.AddWithValue("@Ocupacion", (object)nuevoPaciente.Ocupacion ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@EstadoCivil", (object)nuevoPaciente.EstadoCivil ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@Email", (object)nuevoPaciente.Email ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@Telefono", (object)nuevoPaciente.Telefono ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@Sexo", (object)nuevoPaciente.Sexo ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@FechaRegistro", nuevoPaciente.FechaRegistro);
+                    comando.Parameters.AddWithValue("@BitacoraUsuario", bitacoraUsuario);
+                    comando.Parameters.AddWithValue("@BitacoraModulo", bitacoraModulo);
+                    comando.Parameters.AddWithValue("@BitacoraDescripcion", bitacoraDescripcion);
+                    comando.Parameters.AddWithValue("@BitacoraCriticidad", bitacoraCriticidad);
+
+                    SqlParameter paramIdPaciente = new SqlParameter("@IdPacienteGenerado", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    SqlParameter paramIdBitacora = new SqlParameter("@IdBitacoraGenerada", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    comando.Parameters.Add(paramIdPaciente);
+                    comando.Parameters.Add(paramIdBitacora);
+
+                    comando.ExecuteNonQuery();
+
+                    int idGenerado = Convert.ToInt32(paramIdPaciente.Value);
+                    nuevoPaciente.IdPaciente = idGenerado;
+                    nuevoPaciente.Activo = true;
+                    idBitacoraGenerada = Convert.ToInt32(paramIdBitacora.Value);
+                    return idGenerado;
+                }
+            }
+        }
+
         public void Baja(int idPaciente)
         {
             using (SqlConnection cone = GestorConexion.GestorCone.DevolverConexion())

@@ -602,6 +602,26 @@ input[type="submit"].btn-primary {
         color: #90A4B8;
     }
 
+.landing-footer-legal {
+    margin-top: 16px;
+    font-size: 13px;
+}
+
+    .landing-footer-legal a {
+        color: #C7D3DE;
+        text-decoration: none;
+    }
+
+        .landing-footer-legal a:hover {
+            text-decoration: underline;
+            color: #fff;
+        }
+
+    .landing-footer-legal .landing-footer-separador {
+        margin: 0 10px;
+        color: #5B6B7A;
+    }
+
 .server-error {
     display: block;
     background: var(--error-bg);

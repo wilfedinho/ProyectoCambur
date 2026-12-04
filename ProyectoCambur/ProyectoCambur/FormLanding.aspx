@@ -221,6 +221,11 @@
         <footer class="landing-footer">
             <div class="logotype">CAM<span>BUR</span></div>
             <p><asp:Label ID="lblFooterTexto" runat="server" Text="" /></p>
+            <nav class="landing-footer-legal">
+                <a href="FormTerminosCondiciones.aspx"><%= Traducir("menu_terminos_condiciones") %></a>
+                <span class="landing-footer-separador">·</span>
+                <a href="FormPoliticaPrivacidad.aspx"><%= Traducir("menu_politica_privacidad") %></a>
+            </nav>
         </footer>
 
     </form>

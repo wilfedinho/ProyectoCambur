@@ -15,6 +15,9 @@
         <div class="ayuda-rapida-cuerpo">
             <asp:Label ID="lblTextoAyuda" runat="server" Text="" />
         </div>
+        <div class="ayuda-rapida-footer">
+            <asp:HyperLink ID="lnkVerEnManual" runat="server" CssClass="btn-ver-en-manual" Text="" />
+        </div>
     </div>
 </div>
 

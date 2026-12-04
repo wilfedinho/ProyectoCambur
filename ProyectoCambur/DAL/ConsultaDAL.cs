@@ -42,6 +42,50 @@ namespace DAL
             }
         }
 
+      
+        public int AltaTransaccional(Consulta nuevaConsulta,
+            string bitacoraUsuario, string bitacoraModulo, string bitacoraDescripcion, int bitacoraCriticidad,
+            out int idBitacoraGenerada)
+        {
+            using (SqlConnection cone = GestorConexion.GestorCone.DevolverConexion())
+            {
+                cone.Open();
+                using (SqlCommand comando = new SqlCommand("dbo.sp_CamburRegistrarConsulta", cone))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+
+                    comando.Parameters.AddWithValue("@IdPaciente", nuevaConsulta.IdPaciente);
+                    comando.Parameters.AddWithValue("@IdProfesional", nuevaConsulta.IdPsicologo);
+                    comando.Parameters.AddWithValue("@FechaConsulta", nuevaConsulta.FechaConsulta);
+                    comando.Parameters.AddWithValue("@TiempoConsulta", nuevaConsulta.TiempoConsulta);
+                    comando.Parameters.AddWithValue("@Objetivos", (object)nuevaConsulta.Objetivos ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@Observaciones", (object)nuevaConsulta.Observaciones ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@Hipotesis", (object)nuevaConsulta.Hipotesis ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@Intervenciones", (object)nuevaConsulta.Intervenciones ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@EvolucionObservada", (object)nuevaConsulta.EvolucionObservada ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@Diagnostico", (object)nuevaConsulta.Diagnostico ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@Tratamiento", (object)nuevaConsulta.Tratamiento ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@FechaRegistro", nuevaConsulta.FechaRegistro);
+                    comando.Parameters.AddWithValue("@BitacoraUsuario", bitacoraUsuario);
+                    comando.Parameters.AddWithValue("@BitacoraModulo", bitacoraModulo);
+                    comando.Parameters.AddWithValue("@BitacoraDescripcion", bitacoraDescripcion);
+                    comando.Parameters.AddWithValue("@BitacoraCriticidad", bitacoraCriticidad);
+
+                    SqlParameter paramIdConsulta = new SqlParameter("@IdConsultaGenerada", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    SqlParameter paramIdBitacora = new SqlParameter("@IdBitacoraGenerada", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    comando.Parameters.Add(paramIdConsulta);
+                    comando.Parameters.Add(paramIdBitacora);
+
+                    comando.ExecuteNonQuery();
+
+                    int idGenerado = Convert.ToInt32(paramIdConsulta.Value);
+                    nuevaConsulta.IdConsulta = idGenerado;
+                    idBitacoraGenerada = Convert.ToInt32(paramIdBitacora.Value);
+                    return idGenerado;
+                }
+            }
+        }
+
         public void Modificar(Consulta consultaModificada)
         {
             using (SqlConnection cone = GestorConexion.GestorCone.DevolverConexion())

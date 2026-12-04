@@ -84,6 +84,31 @@
     white-space: pre-line;
 }
 
+.ayuda-rapida-footer {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    text-align: right;
+}
+
+.btn-ver-en-manual {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+    .btn-ver-en-manual:hover {
+        text-decoration: underline;
+    }
+
+    .btn-ver-en-manual::before {
+        content: "📖";
+    }
+
 
 @media (max-width: 767px) {
     .btn-ayuda-rapida {

@@ -35,6 +35,41 @@ namespace DAL
                 }
             }
         }
+     
+        public bool FirmarTransaccional(int idInforme, int idProfesionalDueno, string nuevoContenido, DateTime fechaAuditoria,
+            string bitacoraUsuario, string bitacoraModulo, string bitacoraDescripcion, int bitacoraCriticidad,
+            out int? idBitacoraGenerada)
+        {
+            using (SqlConnection cone = GestorConexion.GestorCone.DevolverConexion())
+            {
+                cone.Open();
+                using (SqlCommand comando = new SqlCommand("dbo.sp_CamburFirmarInformeDerivacion", cone))
+                {
+                    comando.CommandType = CommandType.StoredProcedure;
+
+                    comando.Parameters.AddWithValue("@IdInforme", idInforme);
+                    comando.Parameters.AddWithValue("@IdProfesionalDueno", idProfesionalDueno);
+                    comando.Parameters.AddWithValue("@NuevoContenido", (object)nuevoContenido ?? DBNull.Value);
+                    comando.Parameters.AddWithValue("@FechaAuditoria", fechaAuditoria);
+                    comando.Parameters.AddWithValue("@BitacoraUsuario", bitacoraUsuario);
+                    comando.Parameters.AddWithValue("@BitacoraModulo", bitacoraModulo);
+                    comando.Parameters.AddWithValue("@BitacoraDescripcion", bitacoraDescripcion);
+                    comando.Parameters.AddWithValue("@BitacoraCriticidad", bitacoraCriticidad);
+
+                    SqlParameter paramSeFirmo = new SqlParameter("@SeFirmo", SqlDbType.Bit) { Direction = ParameterDirection.Output };
+                    SqlParameter paramIdBitacora = new SqlParameter("@IdBitacoraGenerada", SqlDbType.Int) { Direction = ParameterDirection.Output };
+                    comando.Parameters.Add(paramSeFirmo);
+                    comando.Parameters.Add(paramIdBitacora);
+
+                    comando.ExecuteNonQuery();
+
+                    bool seFirmo = Convert.ToBoolean(paramSeFirmo.Value);
+                    idBitacoraGenerada = (paramIdBitacora.Value == DBNull.Value) ? (int?)null : Convert.ToInt32(paramIdBitacora.Value);
+                    return seFirmo;
+                }
+            }
+        }
+
         public void ActualizarContenidoYEstado(int idInforme, string contenido, EstadoInforme estado, DateTime? fechaAuditoria)
         {
             using (SqlConnection cone = GestorConexion.GestorCone.DevolverConexion())
